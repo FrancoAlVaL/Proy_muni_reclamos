@@ -40,9 +40,18 @@ public class HomeController {
     }
 
     @PostMapping("/login")
-    public String iniciarSesion(@RequestParam String correo, @RequestParam String password,
+    public String iniciarSesion(@RequestParam(required = false) String correo,
+                                @RequestParam(required = false) String password,
                                 HttpServletRequest request, Model model) {
-        Usuario usuario = usuarioService.buscarPorCorreo(correo.trim())
+        String correoNormalizado = correo == null ? "" : correo;
+        if (correoNormalizado.isBlank() || correoNormalizado.length() > 150
+                || correoNormalizado.chars().anyMatch(Character::isWhitespace)
+                || !correoNormalizado.matches("^[^@]+@[^@]+\\.[^@]+$")
+                || password == null || password.isBlank() || password.length() > 128) {
+            model.addAttribute("error", "Correo o contraseña incorrectos.");
+            return "login";
+        }
+        Usuario usuario = usuarioService.buscarPorCorreo(correoNormalizado)
                 .filter(cuenta -> Boolean.TRUE.equals(cuenta.getEstadoActivo()))
                 .orElse(null);
         if (usuario == null || !passwordService.matches(password, usuario.getPassword())) {
@@ -82,7 +91,14 @@ public class HomeController {
         if (expediente != null && dni != null && !expediente.isBlank() && !dni.isBlank()) {
             model.addAttribute("expediente", expediente);
             model.addAttribute("dni", dni);
-            reclamoService.buscarPorCodigoYDocumento(expediente.trim(), dni.trim())
+            String codigo = expediente.trim();
+            String documento = dni.trim();
+            if (codigo.length() > 50 || !codigo.matches("[A-Za-z0-9-]+")
+                    || !documento.matches("[0-9]{8}")) {
+                model.addAttribute("datosInvalidos", true);
+                return "consulta";
+            }
+            reclamoService.buscarPorCodigoYDocumento(codigo, documento)
                     .ifPresentOrElse(
                             reclamo -> model.addAttribute("reclamo", reclamo),
                             () -> model.addAttribute("noEncontrado", true));

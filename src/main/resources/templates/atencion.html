@@ -161,21 +161,23 @@
                             <h3 class="card__title"><i class="fas fa-edit me-2"></i>Formulario de atención</h3>
                         </div>
                         <div class="card__body">
-                            <form th:action="@{/reclamos/atencion/{id}(id=${reclamo.idReclamo})}" method="post"
+                            <form th:action="@{/reclamos/atencion/{id}(id=${reclamo.idReclamo})}" th:object="${form}" method="post"
                                 enctype="multipart/form-data">
+                                <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
 
                                 <div class="row g-3 mb-3">
                                     <div class="col-md-7">
                                         <label class="form-label">Actualizar estado <span
                                                 class="text-danger">*</span></label>
-                                        <select name="estado" class="form-select" required>
+                                        <select th:field="*{estado}" class="form-select" required>
                                             <option th:each="e : ${estados}" th:value="${e.idEstado}"
                                                 th:text="${e.nombreEstado}"></option>
                                         </select>
+                                        <div class="text-danger" th:errors="*{estado}"></div>
                                     </div>
                                     <div class="col-md-5">
                                         <label class="form-label">Prioridad <span class="text-danger">*</span></label>
-                                        <select name="prioridad" class="form-select" required>
+                                        <select th:field="*{prioridad}" class="form-select" required>
                                             <option value="BAJA" th:selected="${reclamo.prioridad == 'BAJA'}">Baja
                                             </option>
                                             <option value="MEDIA" th:selected="${reclamo.prioridad == 'MEDIA'}">Media
@@ -183,28 +185,32 @@
                                             <option value="ALTA" th:selected="${reclamo.prioridad == 'ALTA'}">Alta
                                             </option>
                                         </select>
+                                        <div class="text-danger" th:errors="*{prioridad}"></div>
                                     </div>
                                 </div>
 
                                 <div class="mb-3">
                                     <label class="form-label">Área / responsable</label>
-                                    <select name="area" class="form-select" required>
+                                    <select th:field="*{area}" class="form-select" required>
                                         <option th:each="a : ${areas}" th:value="${a.idArea}" th:text="${a.nombreArea}">
                                         </option>
                                     </select>
+                                    <div class="text-danger" th:errors="*{area}"></div>
                                 </div>
 
                                 <div class="mb-3">
                                     <label class="form-label">Observaciones internas</label>
-                                    <textarea name="observacion" class="form-control" rows="3"
+                                    <textarea th:field="*{observacion}" class="form-control" rows="3" maxlength="500"
                                         placeholder="Notas solo visibles para el personal..."></textarea>
+                                    <div class="text-danger" th:errors="*{observacion}"></div>
                                 </div>
 
                                 <div class="mb-3">
                                     <label class="form-label">Respuesta al ciudadano <span
                                             class="text-danger">*</span></label>
-                                    <textarea name="respuesta" class="form-control" rows="4" required
+                                    <textarea th:field="*{respuesta}" class="form-control" rows="4" maxlength="5000" required
                                         placeholder="Redacte la respuesta que recibirá el reclamante..."></textarea>
+                                    <div class="text-danger" th:errors="*{respuesta}"></div>
                                 </div>
 
                                 <div class="mb-3">
@@ -213,7 +219,7 @@
                                         style="border: 2px dashed var(--gray-300) !important;">
                                         <i class="fas fa-cloud-upload-alt fa-2x text-muted mb-2"></i>
                                         <p class="mb-0 small text-muted">Seleccionar archivo o arrastrar aquí</p>
-                                        <input type="file" name="archivo" class="form-control mt-2"
+                                        <input type="file" th:field="*{archivo}" class="form-control mt-2"
                                             accept=".pdf,.jpg,.png">
                                     </div>
                                 </div>

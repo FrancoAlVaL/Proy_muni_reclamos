@@ -1,6 +1,8 @@
 package com.GRQ_proyMuni.demo.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
 
 @Entity
@@ -13,12 +15,15 @@ public class Respuesta {
     private Integer idRespuesta;
 
     @Column(name = "contenido", nullable = false, columnDefinition = "TEXT")
+    @NotBlank(message = "El contenido de la respuesta es obligatorio.")
+    @Size(max = 5000, message = "La respuesta no puede superar 5000 caracteres.")
     private String contenido;
 
     @Column(name = "fecha_respuesta", nullable = false)
     private LocalDateTime fechaRespuesta;
 
     @Column(name = "estado_respuesta", length = 50)
+    @Size(max = 50, message = "El estado de la respuesta no puede superar 50 caracteres.")
     private String estadoRespuesta;
 
     @Column(name = "archivo_adjunto", length = 255)

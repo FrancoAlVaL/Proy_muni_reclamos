@@ -17,6 +17,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -291,30 +292,51 @@ public class CatalogoRestController {
     }
 
     public record AreaPayload(
-            @NotBlank @Size(max = 100) String nombreArea,
-            @Size(max = 255) String descripcion,
-            @NotNull Boolean estadoActivo) {
+            @NotBlank(message = "El nombre del área es obligatorio.")
+            @Size(min = 2, max = 100, message = "El nombre del área debe tener entre 2 y 100 caracteres.")
+            @Pattern(regexp = "^[\\p{L}][\\p{L}\\p{N}]*(?: [\\p{L}\\p{N}]+)*$",
+                    message = "El nombre del área debe iniciar con una letra y no puede contener símbolos.")
+            String nombreArea,
+            @Size(max = 255, message = "La descripción no puede superar 255 caracteres.") String descripcion,
+            @NotNull(message = "Indica si el área está activa.") Boolean estadoActivo) {
     }
 
     public record CategoriaPayload(
-            @NotBlank @Size(max = 100) String nombreCategoria,
-            @Size(max = 255) String descripcion,
-            @NotNull Boolean estadoActivo) {
+            @NotBlank(message = "El nombre de la categoría es obligatorio.")
+            @Size(min = 2, max = 100, message = "El nombre de la categoría debe tener entre 2 y 100 caracteres.")
+            @Pattern(regexp = "^[\\p{L}][\\p{L}\\p{N}]*(?: [\\p{L}\\p{N}]+)*$",
+                    message = "El nombre de la categoría debe iniciar con una letra y no puede contener símbolos.")
+            String nombreCategoria,
+            @Size(max = 255, message = "La descripción no puede superar 255 caracteres.") String descripcion,
+            @NotNull(message = "Indica si la categoría está activa.") Boolean estadoActivo) {
     }
 
     public record EstadoPayload(
-            @NotBlank @Size(max = 100) String nombreEstado,
-            @Size(max = 255) String descripcion,
-            @Min(1) Integer ordenSecuencia) {
+            @NotBlank(message = "El nombre del estado es obligatorio.")
+            @Size(min = 2, max = 100, message = "El nombre del estado debe tener entre 2 y 100 caracteres.")
+            @Pattern(regexp = "^[\\p{L}][\\p{L}\\p{N}]*(?: [\\p{L}\\p{N}]+)*$",
+                    message = "El nombre del estado debe iniciar con una letra y no puede contener símbolos.")
+            String nombreEstado,
+            @Size(max = 255, message = "La descripción no puede superar 255 caracteres.") String descripcion,
+            @Min(value = 1, message = "El orden debe ser mayor que cero.") Integer ordenSecuencia) {
     }
 
     public record RolPayload(
-            @NotBlank @Size(max = 100) String nombreRol,
-            @Size(max = 255) String descripcion) {
+            @NotBlank(message = "El nombre del rol es obligatorio.")
+            @Size(min = 2, max = 100, message = "El nombre del rol debe tener entre 2 y 100 caracteres.")
+            @Pattern(regexp = "^[\\p{L}][\\p{L}\\p{N}]*(?: [\\p{L}\\p{N}]+)*$",
+                    message = "El nombre del rol debe iniciar con una letra y no puede contener símbolos.")
+            String nombreRol,
+            @Size(max = 255, message = "La descripción no puede superar 255 caracteres.") String descripcion) {
     }
 
     public record TipoDocumentoPayload(
-            @NotBlank @Size(max = 100) String nombreTipo,
-            @Size(max = 255) String descripcion) {
+            @NotBlank(message = "El nombre del tipo de documento es obligatorio.")
+            @Size(min = 2, max = 100,
+                    message = "El nombre del tipo de documento debe tener entre 2 y 100 caracteres.")
+            @Pattern(regexp = "^[\\p{L}][\\p{L}\\p{N}]*(?: [\\p{L}\\p{N}]+)*$",
+                    message = "El nombre del tipo de documento debe iniciar con una letra y no puede contener símbolos.")
+            String nombreTipo,
+            @Size(max = 255, message = "La descripción no puede superar 255 caracteres.") String descripcion) {
     }
 }

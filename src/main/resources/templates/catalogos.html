@@ -52,7 +52,8 @@
                         <form th:action="@{/admin/catalogos/area}" method="post" class="row g-3">
                             <div class="col-md-5">
                                 <label class="form-label">Nombre del Área *</label>
-                                <input type="text" name="nombreArea" class="form-input" required maxlength="100">
+                                <input type="text" name="nombreArea" class="form-input" required minlength="2" maxlength="100"
+                                    pattern="[\p{L}][\p{L}\p{N}]*(?: [\p{L}\p{N}]+)*">
                             </div>
                             <div class="col-md-5">
                                 <label class="form-label">Descripción</label>
@@ -79,7 +80,8 @@
                         <tbody>
                             <tr th:each="area : ${areas}">
                                 <td th:text="${area.idArea}">1</td>
-                                <td><input type="text" name="nombreArea" class="form-input" required maxlength="100"
+                                <td><input type="text" name="nombreArea" class="form-input" required minlength="2" maxlength="100"
+                                           pattern="[\p{L}][\p{L}\p{N}]*(?: [\p{L}\p{N}]+)*"
                                            th:value="${area.nombreArea}" th:attr="form=|editar-area-${area.idArea}|"></td>
                                 <td><input type="text" name="descripcion" class="form-input" maxlength="255"
                                            th:value="${area.descripcion}" th:attr="form=|editar-area-${area.idArea}|"></td>
@@ -117,7 +119,8 @@
                         <form th:action="@{/admin/catalogos/categoria}" method="post" class="row g-3">
                             <div class="col-md-5">
                                 <label class="form-label">Nombre de la Categoría *</label>
-                                <input type="text" name="nombreCategoria" class="form-input" required maxlength="100">
+                                <input type="text" name="nombreCategoria" class="form-input" required minlength="2" maxlength="100"
+                                    pattern="[\p{L}][\p{L}\p{N}]*(?: [\p{L}\p{N}]+)*">
                             </div>
                             <div class="col-md-5">
                                 <label class="form-label">Descripción</label>
@@ -141,7 +144,8 @@
                         <tbody>
                             <tr th:each="cat : ${categorias}">
                                 <td th:text="${cat.idCategoria}">1</td>
-                                <td><input type="text" name="nombreCategoria" class="form-input" required maxlength="100"
+                                <td><input type="text" name="nombreCategoria" class="form-input" required minlength="2" maxlength="100"
+                                           pattern="[\p{L}][\p{L}\p{N}]*(?: [\p{L}\p{N}]+)*"
                                            th:value="${cat.nombreCategoria}" th:attr="form=|editar-categoria-${cat.idCategoria}|"></td>
                                 <td><input type="text" name="descripcion" class="form-input" maxlength="255"
                                            th:value="${cat.descripcion}" th:attr="form=|editar-categoria-${cat.idCategoria}|"></td>
@@ -176,7 +180,8 @@
                         <form th:action="@{/admin/catalogos/estado}" method="post" class="row g-3">
                             <div class="col-md-4">
                                 <label class="form-label">Nombre del Estado *</label>
-                                <input type="text" name="nombreEstado" class="form-input" required maxlength="100">
+                                <input type="text" name="nombreEstado" class="form-input" required minlength="2" maxlength="100"
+                                    pattern="[\p{L}][\p{L}\p{N}]*(?: [\p{L}\p{N}]+)*">
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label">Descripción</label>
@@ -198,7 +203,8 @@
                         <tbody>
                             <tr th:each="estado : ${estados}">
                                 <td th:text="${estado.idEstado}">1</td>
-                                <td><input type="text" name="nombreEstado" class="form-input" required maxlength="100"
+                                <td><input type="text" name="nombreEstado" class="form-input" required minlength="2" maxlength="100"
+                                           pattern="[\p{L}][\p{L}\p{N}]*(?: [\p{L}\p{N}]+)*"
                                            th:value="${estado.nombreEstado}" th:attr="form=|editar-estado-${estado.idEstado}|"></td>
                                 <td><input type="text" name="descripcion" class="form-input" maxlength="255"
                                            th:value="${estado.descripcion}" th:attr="form=|editar-estado-${estado.idEstado}|"></td>
@@ -230,7 +236,8 @@
                         <form th:action="@{/admin/catalogos/rol}" method="post" class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label">Nombre del Rol *</label>
-                                <input type="text" name="nombreRol" class="form-input" required maxlength="100">
+                                <input type="text" name="nombreRol" class="form-input" required minlength="2" maxlength="100"
+                                    pattern="[\p{L}][\p{L}\p{N}]*(?: [\p{L}\p{N}]+)*">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Descripción</label>
@@ -248,7 +255,8 @@
                         <tbody>
                             <tr th:each="rol : ${roles}">
                                 <td th:text="${rol.idRol}">1</td>
-                                <td><input type="text" name="nombreRol" class="form-input" required maxlength="100"
+                                <td><input type="text" name="nombreRol" class="form-input" required minlength="2" maxlength="100"
+                                           pattern="[\p{L}][\p{L}\p{N}]*(?: [\p{L}\p{N}]+)*"
                                            th:value="${rol.nombreRol}" th:attr="form=|editar-rol-${rol.idRol}|"></td>
                                 <td><input type="text" name="descripcion" class="form-input" maxlength="255"
                                            th:value="${rol.descripcion}" th:attr="form=|editar-rol-${rol.idRol}|"></td>
@@ -278,7 +286,8 @@
                         <form th:action="@{/admin/catalogos/tipo-documento}" method="post" class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label">Nombre del Tipo *</label>
-                                <input type="text" name="nombreTipo" class="form-input" required maxlength="100">
+                                <input type="text" name="nombreTipo" class="form-input" required minlength="2" maxlength="100"
+                                    pattern="[\p{L}][\p{L}\p{N}]*(?: [\p{L}\p{N}]+)*">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Descripción</label>
@@ -296,7 +305,8 @@
                         <tbody>
                             <tr th:each="tipo : ${tiposDocumento}">
                                 <td th:text="${tipo.idTipoDocumento}">1</td>
-                                <td><input type="text" name="nombreTipo" class="form-input" required maxlength="100"
+                                <td><input type="text" name="nombreTipo" class="form-input" required minlength="2" maxlength="100"
+                                           pattern="[\p{L}][\p{L}\p{N}]*(?: [\p{L}\p{N}]+)*"
                                            th:value="${tipo.nombreTipo}" th:attr="form=|editar-tipo-${tipo.idTipoDocumento}|"></td>
                                 <td><input type="text" name="descripcion" class="form-input" maxlength="255"
                                            th:value="${tipo.descripcion}" th:attr="form=|editar-tipo-${tipo.idTipoDocumento}|"></td>

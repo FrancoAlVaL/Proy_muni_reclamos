@@ -5,8 +5,8 @@ import com.GRQ_proyMuni.demo.service.UsuarioService;
 import com.GRQ_proyMuni.demo.service.RolService;
 import com.GRQ_proyMuni.demo.service.AreaService;
 import com.GRQ_proyMuni.demo.service.PasswordService;
+import com.GRQ_proyMuni.demo.web.UsuarioEdicionForm;
 import jakarta.validation.Valid;
-import jakarta.validation.Validator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -32,9 +32,6 @@ public class UsuarioController {
     @Autowired
     private PasswordService passwordService;
 
-    @Autowired
-    private Validator validator;
-
     // Mostrar formulario de registro 
     @GetMapping("/registro")
     public String mostrarRegistro(Model model) {
@@ -47,12 +44,13 @@ public class UsuarioController {
     @PostMapping("/registro")
     public String guardarUsuario(@Valid @ModelAttribute Usuario usuario,
                                  BindingResult bindingResult,
-                                 @RequestParam String passwordConfirm,
+    @RequestParam(required = false) String passwordConfirm,
                                  @RequestParam(required = false) String terms,
                                  HttpSession session,
                                  Model model) {
         if (bindingResult.hasErrors()) {
             model.addAttribute("error", "Revisa los datos ingresados y corrige los campos inválidos.");
+            model.addAttribute("usuario", usuario);
             return "registro";
         }
         if (usuario.getCelular() == null || usuario.getCelular().isBlank()
@@ -61,8 +59,21 @@ public class UsuarioController {
             model.addAttribute("usuario", usuario);
             return "registro";
         }
+        if (usuario.getGenero() == null || usuario.getGenero().isBlank()
+                || !java.util.List.of("DNI", "CE").contains(usuario.getTipoDocumento())) {
+            model.addAttribute("error", "Selecciona un tipo de documento y un género válidos.");
+            model.addAttribute("usuario", usuario);
+            return "registro";
+        }
         if (usuario.getFechaNacimiento() == null) {
             model.addAttribute("error", "La fecha de nacimiento es obligatoria.");
+            model.addAttribute("usuario", usuario);
+            return "registro";
+        }
+        if ("DNI".equals(usuario.getTipoDocumento())
+                && !usuario.getNumeroDocumento().matches("[0-9]{8}")) {
+            model.addAttribute("error", "El DNI debe contener exactamente 8 dígitos.");
+            model.addAttribute("usuario", usuario);
             return "registro";
         }
         if (!"on".equals(terms)) {
@@ -70,6 +81,7 @@ public class UsuarioController {
             return "registro";
         }
         if (usuario.getPassword() == null || usuario.getPassword().length() < 8
+                || usuario.getPassword().length() > 128
                 || !usuario.getPassword().equals(passwordConfirm)) {
             model.addAttribute("error", "La contraseña debe tener al menos 8 caracteres y coincidir con la confirmación.");
             return "registro";
@@ -114,20 +126,19 @@ public class UsuarioController {
             registrado.setCelular(usuario.getCelular());
             registrado.setDireccion(usuario.getDireccion());
             usuario = registrado;
-        }
-        usuario.setPassword(passwordHash);
-        usuario.setFechaRegistro(LocalDateTime.now());
-        usuario.setEstadoActivo(true);
-        if (usuario.getRol() == null) {
+        } else {
+            usuario.setIdUsuario(null);
+            usuario.setUltimoAcceso(null);
             usuario.setRol(rolService.listarTodos().stream()
                     .filter(rol -> "Ciudadano".equalsIgnoreCase(rol.getNombreRol()))
                     .findFirst().orElseThrow(() -> new IllegalStateException("No existe el rol Ciudadano.")));
-        }
-        if (usuario.getArea() == null) {
             usuario.setArea(areaService.listarTodos().stream()
                     .filter(area -> "Ciudadanía".equalsIgnoreCase(area.getNombreArea()))
                     .findFirst().orElseThrow(() -> new IllegalStateException("No existe el área Ciudadanía.")));
         }
+        usuario.setPassword(passwordHash);
+        usuario.setFechaRegistro(LocalDateTime.now());
+        usuario.setEstadoActivo(true);
         usuarioService.guardar(usuario);
         return "redirect:/login";
     }
@@ -159,6 +170,7 @@ public class UsuarioController {
                 .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
                         org.springframework.http.HttpStatus.NOT_FOUND));
         model.addAttribute("usuario", usuario);
+        model.addAttribute("form", crearFormularioEdicion(usuario));
         model.addAttribute("roles", rolService.listarTodos());
         model.addAttribute("areas", areaService.listarTodos());
         return "editar-usuario";
@@ -166,48 +178,45 @@ public class UsuarioController {
 
     @PostMapping("/{id}/editar")
     public String actualizarUsuario(@PathVariable Integer id,
-                                    @RequestParam String tipoDocumento,
-                                    @RequestParam String numeroDocumento,
-                                    @RequestParam String nombre,
-                                    @RequestParam String apellidos,
-                                    @RequestParam String correo,
-                                    @RequestParam(required = false) String celular,
-                                    @RequestParam Integer rolId,
-                                    @RequestParam Integer areaId,
+                                    @Valid @ModelAttribute("form") UsuarioEdicionForm form,
+                                    BindingResult bindingResult,
+                                    Model model,
                                     RedirectAttributes redirectAttributes) {
         Usuario usuario = usuarioService.buscarPorId(id)
                 .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
                         org.springframework.http.HttpStatus.NOT_FOUND));
 
-        String correoNormalizado = correo.trim();
-        boolean correoDuplicado = usuarioService.buscarPorCorreo(correoNormalizado)
+        if (bindingResult.hasErrors()) {
+            return mostrarFormularioEdicion(model, usuario, form,
+                    "Revisa los datos ingresados y corrige los campos inválidos.");
+        }
+        if ("DNI".equalsIgnoreCase(form.getTipoDocumento())
+                && !form.getNumeroDocumento().matches("[0-9]{8}")) {
+            return mostrarFormularioEdicion(model, usuario, form, "El DNI debe contener exactamente 8 dígitos.");
+        }
+
+        boolean correoDuplicado = usuarioService.buscarPorCorreo(form.getCorreo())
                 .filter(otro -> !otro.getIdUsuario().equals(id)).isPresent();
-        boolean documentoDuplicado = usuarioService.buscarPorDni(numeroDocumento.trim())
+        boolean documentoDuplicado = usuarioService.buscarPorDni(form.getNumeroDocumento())
                 .filter(otro -> !otro.getIdUsuario().equals(id)).isPresent();
         if (correoDuplicado || documentoDuplicado) {
-            redirectAttributes.addFlashAttribute("error", "El correo o documento ya está registrado.");
-            return "redirect:/usuarios/" + id + "/editar";
+            return mostrarFormularioEdicion(model, usuario, form, "El correo o documento ya está registrado.");
         }
 
-        usuario.setTipoDocumento(tipoDocumento.trim());
-        usuario.setNumeroDocumento(numeroDocumento.trim());
-        usuario.setNombre(nombre.trim());
-        usuario.setApellidos(apellidos.trim());
-        usuario.setCorreo(correoNormalizado);
-        usuario.setCelular(celular == null || celular.isBlank() ? null : celular.trim());
-        usuario.setRol(rolService.buscarPorId(rolId)
-                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
-                        org.springframework.http.HttpStatus.BAD_REQUEST, "Selecciona un rol válido.")));
-        usuario.setArea(areaService.buscarPorId(areaId)
-                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
-                        org.springframework.http.HttpStatus.BAD_REQUEST, "Selecciona un área válida.")));
-
-        if (!validator.validate(usuario).isEmpty()) {
-            redirectAttributes.addFlashAttribute("error",
-                    "Revisa los datos ingresados. Verifica los campos obligatorios, el correo y sus longitudes.");
-            return "redirect:/usuarios/" + id + "/editar";
+        var rol = rolService.buscarPorId(form.getRolId());
+        var area = areaService.buscarPorId(form.getAreaId());
+        if (rol.isEmpty() || area.isEmpty()) {
+            return mostrarFormularioEdicion(model, usuario, form, "Selecciona un rol y un área válidos.");
         }
 
+        usuario.setTipoDocumento(form.getTipoDocumento());
+        usuario.setNumeroDocumento(form.getNumeroDocumento());
+        usuario.setNombre(form.getNombre());
+        usuario.setApellidos(form.getApellidos());
+        usuario.setCorreo(form.getCorreo());
+        usuario.setCelular(form.getCelular() == null || form.getCelular().isBlank() ? null : form.getCelular());
+        usuario.setRol(rol.get());
+        usuario.setArea(area.get());
         usuarioService.guardar(usuario);
         redirectAttributes.addFlashAttribute("mensaje", "Usuario actualizado correctamente.");
         return "redirect:/usuarios/lista";
@@ -216,34 +225,55 @@ public class UsuarioController {
     @PostMapping
     public String crearUsuarioAdministrativo(@Valid @ModelAttribute Usuario usuario,
                                              BindingResult bindingResult,
-                                             @RequestParam String passwordConfirm,
+    @RequestParam(required = false) String passwordConfirm,
                                              RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             redirectAttributes.addFlashAttribute("error",
                     "Revisa los datos ingresados y corrige los campos inválidos.");
             return "redirect:/usuarios/lista";
         }
+        if (usuario.getCelular() == null || usuario.getCelular().isBlank()) {
+            redirectAttributes.addFlashAttribute("error", "El teléfono es obligatorio.");
+            return "redirect:/usuarios/lista";
+        }
+        if (!java.util.List.of("DNI", "CE").contains(usuario.getTipoDocumento())
+                || ("DNI".equals(usuario.getTipoDocumento())
+                    && !usuario.getNumeroDocumento().matches("[0-9]{8}"))) {
+            redirectAttributes.addFlashAttribute("error", "Ingresa un tipo y número de documento válidos.");
+            return "redirect:/usuarios/lista";
+        }
         if (usuario.getPassword() == null || usuario.getPassword().length() < 8
+                || usuario.getPassword().length() > 128
                 || !usuario.getPassword().equals(passwordConfirm)) {
-            throw new IllegalArgumentException("La contraseña debe tener al menos 8 caracteres y coincidir.");
+            redirectAttributes.addFlashAttribute("error",
+                    "La contraseña debe tener entre 8 y 128 caracteres y coincidir con la confirmación.");
+            return "redirect:/usuarios/lista";
         }
         if (usuarioService.buscarPorCorreo(usuario.getCorreo()).isPresent()
                 || usuarioService.buscarPorDni(usuario.getNumeroDocumento()).isPresent()) {
-            throw new IllegalArgumentException("El correo o documento ya está registrado.");
+            redirectAttributes.addFlashAttribute("error", "El correo o documento ya está registrado.");
+            return "redirect:/usuarios/lista";
         }
+        usuario.setIdUsuario(null);
+        usuario.setUltimoAcceso(null);
         usuario.setFechaRegistro(LocalDateTime.now());
         usuario.setEstadoActivo(true);
         usuario.setPassword(passwordService.hash(usuario.getPassword()));
         if (usuario.getRol() == null || usuario.getRol().getIdRol() == null
                 || usuario.getArea() == null || usuario.getArea().getIdArea() == null) {
-            throw new IllegalArgumentException("Selecciona un rol y un área válidos.");
+            redirectAttributes.addFlashAttribute("error", "Selecciona un rol y un área válidos.");
+            return "redirect:/usuarios/lista";
         }
         usuario.setRol(rolService.listarTodos().stream()
                 .filter(rol -> rol.getIdRol().equals(usuario.getRol().getIdRol()))
-                .findFirst().orElseThrow(() -> new IllegalArgumentException("El rol seleccionado no existe.")));
+                .findFirst().orElse(null));
         usuario.setArea(areaService.listarTodos().stream()
                 .filter(area -> area.getIdArea().equals(usuario.getArea().getIdArea()))
-                .findFirst().orElseThrow(() -> new IllegalArgumentException("El área seleccionada no existe.")));
+                .findFirst().orElse(null));
+        if (usuario.getRol() == null || usuario.getArea() == null) {
+            redirectAttributes.addFlashAttribute("error", "Selecciona un rol y un área existentes.");
+            return "redirect:/usuarios/lista";
+        }
         usuarioService.guardar(usuario);
         return "redirect:/usuarios/lista";
     }
@@ -255,5 +285,27 @@ public class UsuarioController {
         usuario.setEstadoActivo(!Boolean.TRUE.equals(usuario.getEstadoActivo()));
         usuarioService.guardar(usuario);
         return "redirect:/usuarios/lista";
+    }
+
+    private UsuarioEdicionForm crearFormularioEdicion(Usuario usuario) {
+        UsuarioEdicionForm form = new UsuarioEdicionForm();
+        form.setTipoDocumento(usuario.getTipoDocumento());
+        form.setNumeroDocumento(usuario.getNumeroDocumento());
+        form.setNombre(usuario.getNombre());
+        form.setApellidos(usuario.getApellidos());
+        form.setCorreo(usuario.getCorreo());
+        form.setCelular(usuario.getCelular());
+        form.setRolId(usuario.getRol() == null ? null : usuario.getRol().getIdRol());
+        form.setAreaId(usuario.getArea() == null ? null : usuario.getArea().getIdArea());
+        return form;
+    }
+
+    private String mostrarFormularioEdicion(Model model, Usuario usuario, UsuarioEdicionForm form, String error) {
+        model.addAttribute("usuario", usuario);
+        model.addAttribute("form", form);
+        model.addAttribute("roles", rolService.listarTodos());
+        model.addAttribute("areas", areaService.listarTodos());
+        model.addAttribute("error", error);
+        return "editar-usuario";
     }
 }

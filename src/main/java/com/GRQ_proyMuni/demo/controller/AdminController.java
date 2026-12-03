@@ -12,10 +12,12 @@ import com.GRQ_proyMuni.demo.service.RolService;
 import com.GRQ_proyMuni.demo.service.TipoDocumentoService;
 import com.GRQ_proyMuni.demo.service.UsuarioService;
 import com.GRQ_proyMuni.demo.service.ReclamoService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.validation.BindingResult;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -53,7 +55,10 @@ public class AdminController {
 
     // Guardar Área
     @PostMapping("/area")
-    public String guardarArea(@ModelAttribute Area area) {
+    public String guardarArea(@Valid @ModelAttribute Area area, BindingResult result,
+                              RedirectAttributes redirectAttributes) {
+        if (result.hasErrors()) return invalidCatalog(result, redirectAttributes);
+        area.setIdArea(null);
         areaService.guardar(area);
         return "redirect:/admin/catalogos";
     }
@@ -62,19 +67,22 @@ public class AdminController {
     public String actualizarArea(@PathVariable Integer id,
                                  @RequestParam String nombreArea,
                                  @RequestParam(required = false) String descripcion,
-                                 @RequestParam Boolean estadoActivo) {
+                                 @RequestParam(required = false) Boolean estadoActivo) {
         Area area = areaService.buscarPorId(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         area.setNombreArea(validarNombre(nombreArea));
         area.setDescripcion(validarDescripcion(descripcion));
-        area.setEstadoActivo(estadoActivo);
+        area.setEstadoActivo(Boolean.TRUE.equals(estadoActivo));
         areaService.guardar(area);
         return "redirect:/admin/catalogos";
     }
 
     // Guardar Categoría
     @PostMapping("/categoria")
-    public String guardarCategoria(@ModelAttribute Categoria categoria) {
+    public String guardarCategoria(@Valid @ModelAttribute Categoria categoria, BindingResult result,
+                                   RedirectAttributes redirectAttributes) {
+        if (result.hasErrors()) return invalidCatalog(result, redirectAttributes);
+        categoria.setIdCategoria(null);
         categoriaService.guardar(categoria);
         return "redirect:/admin/catalogos";
     }
@@ -83,19 +91,22 @@ public class AdminController {
     public String actualizarCategoria(@PathVariable Integer id,
                                       @RequestParam String nombreCategoria,
                                       @RequestParam(required = false) String descripcion,
-                                      @RequestParam Boolean estadoActivo) {
+                                      @RequestParam(required = false) Boolean estadoActivo) {
         Categoria categoria = categoriaService.buscarPorId(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         categoria.setNombreCategoria(validarNombre(nombreCategoria));
         categoria.setDescripcion(validarDescripcion(descripcion));
-        categoria.setEstadoActivo(estadoActivo);
+        categoria.setEstadoActivo(Boolean.TRUE.equals(estadoActivo));
         categoriaService.guardar(categoria);
         return "redirect:/admin/catalogos";
     }
 
     // Guardar Estado
     @PostMapping("/estado")
-    public String guardarEstado(@ModelAttribute Estado estado) {
+    public String guardarEstado(@Valid @ModelAttribute Estado estado, BindingResult result,
+                                RedirectAttributes redirectAttributes) {
+        if (result.hasErrors()) return invalidCatalog(result, redirectAttributes);
+        estado.setIdEstado(null);
         estadoService.guardar(estado);
         return "redirect:/admin/catalogos";
     }
@@ -119,7 +130,10 @@ public class AdminController {
 
     // Guardar Rol
     @PostMapping("/rol")
-    public String guardarRol(@ModelAttribute Rol rol) {
+    public String guardarRol(@Valid @ModelAttribute Rol rol, BindingResult result,
+                             RedirectAttributes redirectAttributes) {
+        if (result.hasErrors()) return invalidCatalog(result, redirectAttributes);
+        rol.setIdRol(null);
         rolService.guardar(rol);
         return "redirect:/admin/catalogos";
     }
@@ -138,7 +152,10 @@ public class AdminController {
 
     // Guardar Tipo de Documento
     @PostMapping("/tipo-documento")
-    public String guardarTipoDocumento(@ModelAttribute TipoDocumento tipoDocumento) {
+    public String guardarTipoDocumento(@Valid @ModelAttribute TipoDocumento tipoDocumento, BindingResult result,
+                                       RedirectAttributes redirectAttributes) {
+        if (result.hasErrors()) return invalidCatalog(result, redirectAttributes);
+        tipoDocumento.setIdTipoDocumento(null);
         tipoDocumentoService.guardar(tipoDocumento);
         return "redirect:/admin/catalogos";
     }
@@ -203,12 +220,21 @@ public class AdminController {
     }
 
     private String validarNombre(String nombre) {
-        String valor = nombre == null ? "" : nombre.trim();
-        if (valor.isEmpty() || valor.length() > 100) {
+        String valor = nombre == null ? "" : nombre;
+        if (valor.length() < 2 || valor.length() > 100
+                || !valor.matches("^[\\p{L}][\\p{L}\\p{N}]*(?: [\\p{L}\\p{N}]+)*$")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "El nombre es obligatorio y no puede superar 100 caracteres.");
+                    "El nombre debe iniciar con una letra, tener entre 2 y 100 caracteres y no contener símbolos.");
         }
         return valor;
+    }
+
+    private String invalidCatalog(BindingResult result, RedirectAttributes redirectAttributes) {
+        String message = result.getFieldError() == null
+                ? "Revisa los datos del formulario."
+                : result.getFieldError().getDefaultMessage();
+        redirectAttributes.addFlashAttribute("error", message);
+        return "redirect:/admin/catalogos";
     }
 
     private String validarDescripcion(String descripcion) {

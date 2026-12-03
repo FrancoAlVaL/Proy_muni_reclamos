@@ -1,6 +1,11 @@
 package com.GRQ_proyMuni.demo.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.PastOrPresent;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -17,26 +22,35 @@ public class Reclamo {
     private String codigoSeguimiento;
 
     @Column(name = "numero_documento", length = 30)
+    @Size(max = 30, message = "El número de documento no puede superar 30 caracteres.")
     private String numeroDocumento;
 
     @Column(name = "fecha_documento")
+    @PastOrPresent(message = "La fecha del documento no puede ser futura.")
     private LocalDate fechaDocumento;
 
     @Column(name = "asunto", nullable = false, length = 200)
+    @NotBlank(message = "El asunto es obligatorio.")
+    @Size(max = 200, message = "El asunto no puede superar 200 caracteres.")
     private String asunto;
 
     @Column(name = "descripcion", nullable = false, columnDefinition = "TEXT")
+    @NotBlank(message = "La descripción es obligatoria.")
+    @Size(max = 5000, message = "La descripción no puede superar 5000 caracteres.")
     private String descripcion;
 
     @Column(name = "archivo_evidencia", length = 255)
     private String archivoEvidencia;
 
+    @PositiveOrZero(message = "La cantidad de folios no puede ser negativa.")
     private Integer folios;
 
     @Column(name = "observaciones", columnDefinition = "TEXT")
+    @Size(max = 500, message = "Las observaciones no pueden superar 500 caracteres.")
     private String observaciones;
 
     @Column(name = "prioridad", length = 30)
+    @Pattern(regexp = "^(?:ALTA|MEDIA|BAJA)?$", message = "Selecciona una prioridad válida.")
     private String prioridad;
 
     @Column(name = "fecha_registro", nullable = false)

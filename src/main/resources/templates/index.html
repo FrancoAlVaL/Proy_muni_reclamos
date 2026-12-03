@@ -44,24 +44,33 @@
                                 <div class="col-md-3">
                                     <label class="form-label">Número <span class="text-danger">*</span></label>
                                     <input type="text" th:field="*{numeroDocumento}" class="form-control"
-                                        maxlength="30" required>
+                                        maxlength="30" pattern="[A-Za-z0-9-]+" required>
+                                    <div class="text-danger" th:errors="*{numeroDocumento}"></div>
                                 </div>
                                 <div class="col-md-3">
                                     <label class="form-label">Nombres <span class="text-danger">*</span></label>
-                                    <input type="text" th:field="*{nombre}" class="form-control" maxlength="100" required>
+                                    <input type="text" th:field="*{nombre}" class="form-control" minlength="2"
+                                        maxlength="100" pattern="[\p{L}]+(?:[ '\x2D][\p{L}]+)*" required>
+                                    <div class="text-danger" th:errors="*{nombre}"></div>
                                 </div>
                                 <div class="col-md-3">
                                     <label class="form-label">Apellidos <span class="text-danger">*</span></label>
-                                    <input type="text" th:field="*{apellidos}" class="form-control" maxlength="150" required>
+                                    <input type="text" th:field="*{apellidos}" class="form-control" minlength="2"
+                                        maxlength="150" pattern="[\p{L}]+(?:[ '\x2D][\p{L}]+)*" required>
+                                    <div class="text-danger" th:errors="*{apellidos}"></div>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Teléfono <span class="text-danger">*</span></label>
-                                    <input type="tel" th:field="*{celular}" class="form-control" maxlength="20" required>
+                                    <input type="tel" th:field="*{celular}" class="form-control" maxlength="9"
+                                        pattern="9[0-9]{8}" required>
+                                    <div class="text-danger" th:errors="*{celular}"></div>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Correo electrónico <span
                                             class="text-danger">*</span></label>
-                                    <input type="email" th:field="*{correo}" class="form-control" maxlength="150" required>
+                                    <input type="email" th:field="*{correo}" class="form-control" maxlength="150"
+                                        pattern="\S+" required>
+                                    <div class="text-danger" th:errors="*{correo}"></div>
                                 </div>
                             </div>
                         </div>
@@ -103,10 +112,13 @@
                                 <div class="col-md-4">
                                     <label class="form-label">Asunto <span class="text-danger">*</span></label>
                                     <input type="text" th:field="*{asunto}" class="form-control" maxlength="200" required>
+                                    <div class="text-danger" th:errors="*{asunto}"></div>
                                 </div>
                                 <div class="col-md-8">
                                     <label class="form-label">Descripción <span class="text-danger">*</span></label>
-                                    <textarea th:field="*{descripcion}" class="form-control" rows="3" required></textarea>
+                                    <textarea th:field="*{descripcion}" class="form-control" rows="3"
+                                        maxlength="5000" required></textarea>
+                                    <div class="text-danger" th:errors="*{descripcion}"></div>
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label">Archivo PDF <span class="text-danger">*</span></label>

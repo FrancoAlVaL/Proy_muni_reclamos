@@ -23,12 +23,15 @@
                         <div class="col-md-6">
                             <label class="form-label">Número de expediente <span class="text-danger">*</span></label>
                             <input type="text" name="expediente" class="form-control" th:value="${expediente}"
-                                required>
+                                maxlength="50" pattern="[A-Za-z0-9-]+" required>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">DNI del remitente <span class="text-danger">*</span></label>
-                            <input type="text" name="dni" class="form-control" maxlength="30"
-                                th:value="${dni}" required>
+                            <input type="text" name="dni" class="form-control" maxlength="8"
+                                pattern="[0-9]{8}" th:value="${dni}" required>
+                        </div>
+                        <div th:if="${datosInvalidos}" class="alert alert-danger mt-3" role="alert">
+                            Ingresa un expediente válido y un DNI de exactamente 8 dígitos.
                         </div>
                     </div>
                     <div th:if="${noEncontrado}" class="alert alert-warning mt-3" role="alert">

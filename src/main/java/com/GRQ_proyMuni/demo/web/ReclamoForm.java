@@ -4,6 +4,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PastOrPresent;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -12,22 +13,29 @@ import java.time.LocalDate;
 public class ReclamoForm {
 
     @NotBlank(message = "Selecciona un tipo de documento.")
+    @Pattern(regexp = "^(?:DNI|CE)$", message = "Selecciona un tipo de documento válido.")
     private String tipoDocumentoRemitente;
     @NotBlank(message = "El número de documento es obligatorio.")
     @Size(max = 30, message = "El documento no puede superar 30 caracteres.")
+    @Pattern(regexp = "^[\\p{L}\\p{N}-]+$", message = "El documento contiene caracteres no permitidos.")
     private String numeroDocumento;
     @NotBlank(message = "Los nombres son obligatorios.")
-    @Size(max = 100, message = "Los nombres no pueden superar 100 caracteres.")
+    @Size(min = 2, max = 100, message = "Los nombres deben tener entre 2 y 100 caracteres.")
+    @Pattern(regexp = "^[\\p{L}]+(?:[ '\\u002D][\\p{L}]+)*$",
+            message = "Los nombres solo pueden contener letras, espacios, guiones y apóstrofes.")
     private String nombre;
     @NotBlank(message = "Los apellidos son obligatorios.")
-    @Size(max = 150, message = "Los apellidos no pueden superar 150 caracteres.")
+    @Size(min = 2, max = 150, message = "Los apellidos deben tener entre 2 y 150 caracteres.")
+    @Pattern(regexp = "^[\\p{L}]+(?:[ '\\u002D][\\p{L}]+)*$",
+            message = "Los apellidos solo pueden contener letras, espacios, guiones y apóstrofes.")
     private String apellidos;
     @NotBlank(message = "El teléfono es obligatorio.")
-    @Size(max = 20, message = "El teléfono no puede superar 20 caracteres.")
+    @Pattern(regexp = "^9[0-9]{8}$", message = "Ingresa un celular peruano válido de 9 dígitos.")
     private String celular;
     @NotBlank(message = "El correo es obligatorio.")
     @Email(message = "Ingresa un correo válido.")
     @Size(max = 150, message = "El correo no puede superar 150 caracteres.")
+    @Pattern(regexp = "^\\S+$", message = "El correo no puede contener espacios.")
     private String correo;
     @NotNull(message = "Selecciona un tipo de documento.")
     private Integer tipoDocumentoId;
@@ -42,6 +50,7 @@ public class ReclamoForm {
     @Size(max = 200, message = "El asunto no puede superar 200 caracteres.")
     private String asunto;
     @NotBlank(message = "La descripción es obligatoria.")
+    @Size(max = 5000, message = "La descripción no puede superar 5000 caracteres.")
     private String descripcion;
     @Size(max = 120, message = "Las observaciones no pueden superar 120 caracteres.")
     private String observaciones;

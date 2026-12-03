@@ -188,23 +188,27 @@
                         </div>
                         <div class="form-group form-group--sm">
                             <label class="form-label">Número *</label>
-                            <input type="text" name="numeroDocumento" class="form-input" required maxlength="30">
+                            <input type="text" name="numeroDocumento" class="form-input" required maxlength="30"
+                                pattern="[A-Za-z0-9-]+">
                         </div>
                         <div class="form-group form-group--lg">
                             <label class="form-label">Nombres *</label>
-                            <input type="text" name="nombre" class="form-input" required maxlength="100">
+                            <input type="text" name="nombre" class="form-input" required minlength="2" maxlength="100"
+                                pattern="[\p{L}]+(?:[ '\x2D][\p{L}]+)*">
                         </div>
                         <div class="form-group form-group--lg">
                             <label class="form-label">Apellidos *</label>
-                            <input type="text" name="apellidos" class="form-input" required maxlength="150">
+                            <input type="text" name="apellidos" class="form-input" required minlength="2" maxlength="150"
+                                pattern="[\p{L}]+(?:[ '\x2D][\p{L}]+)*">
                         </div>
                         <div class="form-group form-group--lg">
                             <label class="form-label">Correo *</label>
-                            <input type="email" name="correo" class="form-input" required maxlength="150">
+                            <input type="email" name="correo" class="form-input" required maxlength="150" pattern="\S+">
                         </div>
                         <div class="form-group form-group--sm">
                             <label class="form-label">Teléfono *</label>
-                            <input type="tel" name="celular" class="form-input" required maxlength="20">
+                            <input type="tel" name="celular" class="form-input" required maxlength="9"
+                                pattern="9[0-9]{8}">
                         </div>
                         <div class="form-group form-group--sm">
                             <label class="form-label">Rol *</label>
@@ -224,11 +228,11 @@
                         </div>
                         <div class="form-group form-group--sm">
                             <label class="form-label">Contraseña *</label>
-                            <input type="password" name="password" class="form-input" required minlength="8">
+                            <input type="password" name="password" class="form-input" required minlength="8" maxlength="128">
                         </div>
                         <div class="form-group form-group--sm">
                             <label class="form-label">Confirmar *</label>
-                            <input type="password" name="passwordConfirm" class="form-input" required minlength="8">
+                            <input type="password" name="passwordConfirm" class="form-input" required minlength="8" maxlength="128">
                         </div>
                     </div>
                 </div>

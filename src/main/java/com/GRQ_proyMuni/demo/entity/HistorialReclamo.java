@@ -1,6 +1,7 @@
 package com.GRQ_proyMuni.demo.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
 
 @Entity
@@ -16,6 +17,7 @@ public class HistorialReclamo {
     private LocalDateTime fechaCambio;
 
     @Column(name = "observacion", columnDefinition = "TEXT")
+    @Size(max = 500, message = "La observación no puede superar 500 caracteres.")
     private String observacion;
 
     @ManyToOne

@@ -6,6 +6,7 @@ import com.GRQ_proyMuni.demo.entity.Estado;
 import com.GRQ_proyMuni.demo.entity.Respuesta;
 import com.GRQ_proyMuni.demo.entity.Usuario;
 import com.GRQ_proyMuni.demo.web.ReclamoForm;
+import com.GRQ_proyMuni.demo.web.AtencionForm;
 import com.GRQ_proyMuni.demo.service.*;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -70,6 +71,10 @@ public class ReclamoController {
                                  BindingResult bindingResult,
                                  Model model,
                                  HttpSession session) {
+        Integer usuarioSesionId = (Integer) session.getAttribute("authenticatedUserId");
+        if (usuarioSesionId != null) {
+            usuarioService.buscarPorId(usuarioSesionId).ifPresent(usuario -> model.addAttribute("usuario", usuario));
+        }
         if (bindingResult.hasErrors()) {
             return mostrarFormularioConError(model, form,
                     "Revisa los datos ingresados y corrige los campos inválidos.");
@@ -350,6 +355,7 @@ public class ReclamoController {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "No se puede atender un reclamo anulado.");
         }
         model.addAttribute("reclamo", reclamo);
+        model.addAttribute("form", new AtencionForm());
         model.addAttribute("estados", estadoService.listarTodos());
         model.addAttribute("areas", areaService.listarTodos());
         model.addAttribute("respuestas", respuestaService.buscarPorReclamo(id));
@@ -360,25 +366,26 @@ public class ReclamoController {
     @PostMapping("/atencion/{id}")
     @Transactional
     public String guardarAtencion(@PathVariable Integer id,
-                                  @RequestParam Integer estado,
-                                  @RequestParam Integer area,
-                                  @RequestParam String prioridad,
-                                  @RequestParam String observacion,
-                                  @RequestParam(required = false) MultipartFile archivo,
+                                  @Valid @ModelAttribute("form") AtencionForm form,
+                                  BindingResult bindingResult,
+                                  Model model,
                                   HttpSession session) throws IOException {
-        if (observacion.isBlank() || !java.util.List.of("ALTA", "MEDIA", "BAJA").contains(prioridad)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ingresa una respuesta y prioridad válidas.");
-        }
         Reclamo reclamo = reclamoService.buscarPorId(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No se encontró el reclamo."));
         if ("Anulado".equalsIgnoreCase(reclamo.getEstado().getNombreEstado())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "No se puede modificar un reclamo anulado.");
         }
-        reclamo.setEstado(estadoService.buscarPorId(estado)
+        if (bindingResult.hasErrors()) {
+            return mostrarFormularioAtencion(model, reclamo, session,
+                    "Revisa los datos ingresados y corrige los campos inválidos.");
+        }
+        reclamo.setEstado(estadoService.buscarPorId(form.getEstado())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Selecciona un estado válido.")));
-        reclamo.setArea(areaService.buscarPorId(area)
+        reclamo.setArea(areaService.buscarPorId(form.getArea())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Selecciona un área válida.")));
-        reclamo.setPrioridad(prioridad);
+        reclamo.setPrioridad(form.getPrioridad());
+        String observacion = form.getObservacion() == null || form.getObservacion().isBlank()
+                ? null : form.getObservacion().trim();
         reclamo.setObservaciones(observacion);
         if ("Resuelto".equalsIgnoreCase(reclamo.getEstado().getNombreEstado())) {
             reclamo.setFechaCierre(LocalDateTime.now());
@@ -387,10 +394,10 @@ public class ReclamoController {
         }
         reclamoService.guardar(reclamo);
         Respuesta respuesta = new Respuesta();
-        respuesta.setContenido(observacion);
+        respuesta.setContenido(form.getRespuesta().trim());
         respuesta.setFechaRespuesta(LocalDateTime.now());
         respuesta.setEstadoRespuesta(reclamo.getEstado().getNombreEstado());
-        respuesta.setArchivoAdjunto(guardarArchivoAtencion(archivo));
+        respuesta.setArchivoAdjunto(guardarArchivoAtencion(form.getArchivo()));
         respuesta.setReclamo(reclamo);
         Integer usuarioId = (Integer) session.getAttribute("authenticatedUserId");
         respuesta.setUsuario(usuarioService.buscarPorId(usuarioId)
@@ -423,6 +430,19 @@ public class ReclamoController {
         model.addAttribute("tipos", tipoDocumentoService.listarTodos());
         model.addAttribute("error", mensaje);
         return "index";
+    }
+
+    private String mostrarFormularioAtencion(Model model, Reclamo reclamo, HttpSession session, String mensaje) {
+        Integer usuarioId = (Integer) session.getAttribute("authenticatedUserId");
+        if (usuarioId != null) {
+            usuarioService.buscarPorId(usuarioId).ifPresent(usuario -> model.addAttribute("usuario", usuario));
+        }
+        model.addAttribute("reclamo", reclamo);
+        model.addAttribute("estados", estadoService.listarTodos());
+        model.addAttribute("areas", areaService.listarTodos());
+        model.addAttribute("respuestas", respuestaService.buscarPorReclamo(reclamo.getIdReclamo()));
+        model.addAttribute("error", mensaje);
+        return "atencion";
     }
 
     private boolean esPdf(MultipartFile archivo) {

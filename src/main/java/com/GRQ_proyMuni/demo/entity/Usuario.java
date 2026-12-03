@@ -4,12 +4,16 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Past;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "usuario")
+@Table(name = "usuario", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_usuario_correo", columnNames = "correo"),
+        @UniqueConstraint(name = "uk_usuario_numero_documento", columnNames = "numero_documento")
+})
 public class Usuario {
 
     @Id
@@ -17,23 +21,29 @@ public class Usuario {
     @Column(name = "id_usuario")
     private Integer idUsuario;
 
-    @Column(name = "tipo_documento", length = 50)
+    @Column(name = "tipo_documento", nullable = false, length = 50)
     @NotBlank(message = "Selecciona un tipo de documento.")
+    @Size(max = 50, message = "El tipo de documento no puede superar 50 caracteres.")
     private String tipoDocumento;
 
-    @Column(name = "numero_documento", length = 30)
+    @Column(name = "numero_documento", nullable = false, length = 30)
     @NotBlank(message = "El número de documento es obligatorio.")
     @Size(max = 30, message = "El documento no puede superar 30 caracteres.")
+    @Pattern(regexp = "^[\\p{L}\\p{N}-]+$", message = "El documento contiene caracteres no permitidos.")
     private String numeroDocumento;
 
     @Column(name = "nombre", nullable = false, length = 100)
     @NotBlank(message = "Los nombres son obligatorios.")
-    @Size(max = 100, message = "Los nombres no pueden superar 100 caracteres.")
+    @Size(min = 2, max = 100, message = "Los nombres deben tener entre 2 y 100 caracteres.")
+    @Pattern(regexp = "^[\\p{L}]+(?:[ '\\u002D][\\p{L}]+)*$",
+            message = "Los nombres solo pueden contener letras, espacios, guiones y apóstrofes.")
     private String nombre;
 
     @Column(name = "apellidos", nullable = false, length = 150)
     @NotBlank(message = "Los apellidos son obligatorios.")
-    @Size(max = 150, message = "Los apellidos no pueden superar 150 caracteres.")
+    @Size(min = 2, max = 150, message = "Los apellidos deben tener entre 2 y 150 caracteres.")
+    @Pattern(regexp = "^[\\p{L}]+(?:[ '\\u002D][\\p{L}]+)*$",
+            message = "Los apellidos solo pueden contener letras, espacios, guiones y apóstrofes.")
     private String apellidos;
 
     @Column(name = "fecha_nacimiento")
@@ -41,25 +51,27 @@ public class Usuario {
     private LocalDate fechaNacimiento;
 
     @Column(name = "genero", length = 30)
+    @Pattern(regexp = "^(?:M|F)?$", message = "Selecciona un género válido.")
     private String genero;
 
     @Column(name = "correo", nullable = false, length = 150)
     @NotBlank(message = "El correo es obligatorio.")
     @Email(message = "Ingresa un correo válido.")
     @Size(max = 150, message = "El correo no puede superar 150 caracteres.")
+    @Pattern(regexp = "^\\S+$", message = "El correo no puede contener espacios.")
     private String correo;
 
     @Column(name = "celular", length = 20)
-    @Size(max = 20, message = "El teléfono no puede superar 20 caracteres.")
+    @Pattern(regexp = "^(?:9[0-9]{8})?$", message = "Ingresa un celular peruano válido de 9 dígitos.")
     private String celular;
 
     @Column(name = "direccion", length = 255)
-    @Size(max = 255, message = "La dirección no puede superar 255 caracteres.")
+    @Size(min = 5, max = 255, message = "La dirección debe tener entre 5 y 255 caracteres.")
     private String direccion;
 
     @Column(name = "password", nullable = false, length = 255)
     @NotBlank(message = "La contraseña es obligatoria.")
-    @Size(min = 8, message = "La contraseña debe tener al menos 8 caracteres.")
+    @Size(min = 8, max = 128, message = "La contraseña debe tener entre 8 y 128 caracteres.")
     private String password;
 
     @Column(name = "fecha_registro", nullable = false)

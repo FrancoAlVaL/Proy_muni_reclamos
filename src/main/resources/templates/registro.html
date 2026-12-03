@@ -14,34 +14,42 @@
             </div>
             <div class="card-body">
                 <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
-                <form id="registroForm" th:action="@{/usuarios/registro}" method="post" data-confirm-password>
+                <form id="registroForm" th:action="@{/usuarios/registro}" th:object="${usuario}" method="post"
+                    data-confirm-password>
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label">Tipo de documento <span class="text-danger">*</span></label>
-                            <select name="tipoDocumento" class="form-select" required>
+                            <select th:field="*{tipoDocumento}" class="form-select" required>
                                 <option value="DNI">DNI</option>
                                 <option value="CE">Carné de extranjería</option>
                             </select>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Número <span class="text-danger">*</span></label>
-                            <input type="text" name="numeroDocumento" class="form-control" maxlength="30" required>
+                            <input type="text" th:field="*{numeroDocumento}" class="form-control" maxlength="30"
+                                pattern="[A-Za-z0-9-]+" required>
+                            <div class="text-danger" th:errors="*{numeroDocumento}"></div>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Nombres <span class="text-danger">*</span></label>
-                            <input type="text" name="nombre" class="form-control" required>
+                            <input type="text" th:field="*{nombre}" class="form-control" minlength="2" maxlength="100"
+                                pattern="[\p{L}]+(?:[ '\x2D][\p{L}]+)*" required>
+                            <div class="text-danger" th:errors="*{nombre}"></div>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Apellidos <span class="text-danger">*</span></label>
-                            <input type="text" name="apellidos" class="form-control" required>
+                            <input type="text" th:field="*{apellidos}" class="form-control" minlength="2" maxlength="150"
+                                pattern="[\p{L}]+(?:[ '\x2D][\p{L}]+)*" required>
+                            <div class="text-danger" th:errors="*{apellidos}"></div>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Fecha de nacimiento <span class="text-danger">*</span></label>
-                            <input type="date" name="fechaNacimiento" class="form-control" required>
+                            <input type="date" th:field="*{fechaNacimiento}" class="form-control"
+                                th:attr="max=${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}" required>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Género <span class="text-danger">*</span></label>
-                            <select name="genero" class="form-select" required>
+                            <select th:field="*{genero}" class="form-select" required>
                                 <option value="">Seleccione</option>
                                 <option value="M">Masculino</option>
                                 <option value="F">Femenino</option>
@@ -49,24 +57,30 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Teléfono <span class="text-danger">*</span></label>
-                            <input type="tel" name="celular" class="form-control" required>
+                            <input type="tel" th:field="*{celular}" class="form-control" maxlength="9"
+                                pattern="9[0-9]{8}" required>
+                            <div class="text-danger" th:errors="*{celular}"></div>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Correo electrónico <span class="text-danger">*</span></label>
-                            <input type="email" name="correo" class="form-control" required>
+                            <input type="email" th:field="*{correo}" class="form-control" maxlength="150"
+                                pattern="\S+" required>
+                            <div class="text-danger" th:errors="*{correo}"></div>
                         </div>
                         <div class="col-12">
                             <label class="form-label">Dirección <span class="text-danger">*</span></label>
-                            <input type="text" name="direccion" class="form-control" required>
+                            <input type="text" th:field="*{direccion}" class="form-control" minlength="5"
+                                maxlength="255" required>
+                            <div class="text-danger" th:errors="*{direccion}"></div>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Contraseña <span class="text-danger">*</span></label>
-                            <input type="password" name="password" class="form-control" minlength="8"
+                            <input type="password" th:field="*{password}" class="form-control" minlength="8" maxlength="128"
                                 autocomplete="new-password" required>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Confirmar contraseña <span class="text-danger">*</span></label>
-                            <input type="password" name="passwordConfirm" class="form-control" minlength="8"
+                            <input type="password" name="passwordConfirm" class="form-control" minlength="8" maxlength="128"
                                 autocomplete="new-password" required>
                         </div>
                         <div class="col-12">

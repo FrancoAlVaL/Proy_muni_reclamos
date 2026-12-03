@@ -8,10 +8,10 @@ import java.util.Optional;
 @Repository
 public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
     // Buscar usuario por correo (útil para el login)
-    Optional<Usuario> findByCorreo(String correo);
+    Optional<Usuario> findByCorreoIgnoreCase(String correo);
     
     // Buscar usuario por DNI
-    Optional<Usuario> findByNumeroDocumento(String numeroDocumento);
+    Optional<Usuario> findByNumeroDocumentoIgnoreCase(String numeroDocumento);
 
     boolean existsByAreaIdArea(Integer idArea);
 
