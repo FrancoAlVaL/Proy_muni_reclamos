@@ -1,16 +1,12 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-
 <head th:replace="~{fragments/layout :: head('Panel de Estadísticas')}"></head>
-
 <body>
-
     <!-- Navbar Admin -->
     <nav th:replace="~{fragments/layout :: nav-admin('estadisticas')}"></nav>
 
     <main class="main">
         <div class="container">
-            
             <!-- Encabezado -->
             <div class="page-header">
                 <h1 class="page-title">Panel de Estadísticas</h1>
@@ -20,8 +16,11 @@
                         <option value="2026" th:selected="${año == 2026}">2026</option>
                         <option value="2027" th:selected="${año == 2027}">2027</option>
                     </select>
-                    <button class="btn btn--primary" onclick="exportarEstadisticas()">
-                        <i class="fas fa-download me-1"></i> Exportar
+                    <button class="btn btn--primary" onclick="exportarExcel()">
+                        <i class="fas fa-file-excel me-1"></i> Excel
+                    </button>
+                    <button class="btn btn--outline-red" onclick="exportarPdf()">
+                        <i class="fas fa-file-pdf me-1"></i> PDF
                     </button>
                 </div>
             </div>
@@ -93,7 +92,6 @@
                     </div>
                 </div>
             </div>
-
         </div>
     </main>
 
@@ -104,20 +102,16 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         let charts = {};
-        
+
         function cargarEstadisticas() {
             const año = document.getElementById('añoSeleccionado').value;
-            
-            fetch('/admin/estadisticas/json?año=' + año)
+            fetch('/admin/estadisticas/json?año=' + encodeURIComponent(año))
                 .then(response => response.json())
                 .then(data => {
-                    // Actualizar tarjetas
                     document.getElementById('totalReclamos').textContent = data.totalReclamos;
                     document.getElementById('resueltos').textContent = data.resueltos;
                     document.getElementById('pendientes').textContent = data.pendientes;
                     document.getElementById('promedio').textContent = data.promedio;
-                    
-                    // Actualizar gráficos
                     actualizarGraficos(data);
                 })
                 .catch(error => {
@@ -125,9 +119,8 @@
                     alert('Error al cargar las estadísticas');
                 });
         }
-        
+
         function actualizarGraficos(data) {
-            // Gráfico de meses
             if (charts.meses) charts.meses.destroy();
             charts.meses = new Chart(document.getElementById('chartMeses'), {
                 type: 'line',
@@ -143,8 +136,7 @@
                 },
                 options: { responsive: true }
             });
-            
-            // Gráfico de tipos
+
             if (charts.tipos) charts.tipos.destroy();
             charts.tipos = new Chart(document.getElementById('chartTipos'), {
                 type: 'doughnut',
@@ -157,8 +149,7 @@
                 },
                 options: { responsive: true }
             });
-            
-            // Gráfico de estados
+
             if (charts.estados) charts.estados.destroy();
             charts.estados = new Chart(document.getElementById('chartEstados'), {
                 type: 'bar',
@@ -172,8 +163,7 @@
                 },
                 options: { responsive: true }
             });
-            
-            // Gráfico de áreas
+
             if (charts.areas) charts.areas.destroy();
             charts.areas = new Chart(document.getElementById('chartAreas'), {
                 type: 'bar',
@@ -188,15 +178,18 @@
                 options: { responsive: true, indexAxis: 'y' }
             });
         }
-        
-        function exportarEstadisticas() {
+
+        function exportarExcel() {
             const año = document.getElementById('añoSeleccionado').value;
-            window.location.href = '/admin/estadisticas/exportar?año=' + año;
+            window.location.href = '/admin/estadisticas/exportar/excel?año=' + encodeURIComponent(año);
         }
-        
-        // Cargar al iniciar
+
+        function exportarPdf() {
+            const año = document.getElementById('añoSeleccionado').value;
+            window.location.href = '/admin/estadisticas/exportar/pdf?año=' + encodeURIComponent(año);
+        }
+
         document.addEventListener('DOMContentLoaded', cargarEstadisticas);
     </script>
-
 </body>
 </html>
