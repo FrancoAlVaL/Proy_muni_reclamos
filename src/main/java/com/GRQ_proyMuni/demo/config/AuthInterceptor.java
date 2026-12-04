@@ -30,7 +30,10 @@ public class AuthInterceptor implements HandlerInterceptor {
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
             throws Exception {
         String path = request.getRequestURI().substring(request.getContextPath().length());
-        boolean apiRequest = path.startsWith("/api/");
+        if (path.equals("/api") || path.startsWith("/api/")) {
+            return true;
+        }
+
         boolean editarUsuario = path.matches("/usuarios/\\d+/editar");
         
         boolean personalOnly = path.startsWith("/admin/")
@@ -50,13 +53,11 @@ public class AuthInterceptor implements HandlerInterceptor {
                     || "POST".equalsIgnoreCase(request.getMethod())))
                 || ((path.equals("/usuarios") || path.startsWith("/usuarios/"))
                     && "POST".equalsIgnoreCase(request.getMethod())
-                    && !path.equals("/usuarios/registro"))
-                || apiRequest;
+                    && !path.equals("/usuarios/registro"));
                     
         boolean loginRequired = personalOnly || path.equals("/reclamos/mis-reclamos")
                 || path.startsWith("/reclamos/detalle/")
-                || path.startsWith("/reclamos/respuestas/")
-                || apiRequest;
+                || path.startsWith("/reclamos/respuestas/");
 
         if (!loginRequired) return true;
 
@@ -64,10 +65,6 @@ public class AuthInterceptor implements HandlerInterceptor {
         Object sessionUserId = session == null ? null : session.getAttribute("authenticatedUserId");
         
         if (!(sessionUserId instanceof Integer userId)) {
-            if (apiRequest) {
-                response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
-                return false;
-            }
             response.sendRedirect(request.getContextPath() + "/login?required");
             return false;
         }
@@ -75,10 +72,6 @@ public class AuthInterceptor implements HandlerInterceptor {
         Usuario usuario = usuarioService.buscarPorId(userId).orElse(null);
         if (usuario == null || !Boolean.TRUE.equals(usuario.getEstadoActivo())) {
             if (session != null) session.invalidate();
-            if (apiRequest) {
-                response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
-                return false;
-            }
             response.sendRedirect(request.getContextPath() + "/login?required");
             return false;
         }

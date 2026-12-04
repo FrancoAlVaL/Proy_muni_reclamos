@@ -30,6 +30,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.net.URI;
 import java.util.List;
@@ -74,6 +75,7 @@ public class CatalogoRestController {
     }
 
     @PostMapping("/areas")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public ResponseEntity<Area> crearArea(@Valid @RequestBody AreaPayload payload) {
         Area area = new Area();
         aplicar(area, payload);
@@ -82,6 +84,7 @@ public class CatalogoRestController {
     }
 
     @PutMapping("/areas/{id}")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public Area actualizarArea(@PathVariable Integer id, @Valid @RequestBody AreaPayload payload) {
         Area area = areaService.buscarPorId(id).orElseThrow(() -> noEncontrado("Área"));
         aplicar(area, payload);
@@ -89,6 +92,7 @@ public class CatalogoRestController {
     }
 
     @DeleteMapping("/areas/{id}")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public ResponseEntity<Void> eliminarArea(@PathVariable Integer id) {
         areaService.buscarPorId(id).orElseThrow(() -> noEncontrado("Área"));
         if (usuarioRepository.existsByAreaIdArea(id) || reclamoRepository.existsByAreaIdArea(id)) {
@@ -109,6 +113,7 @@ public class CatalogoRestController {
     }
 
     @PostMapping("/categorias")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public ResponseEntity<Categoria> crearCategoria(@Valid @RequestBody CategoriaPayload payload) {
         Categoria categoria = new Categoria();
         aplicar(categoria, payload);
@@ -117,6 +122,7 @@ public class CatalogoRestController {
     }
 
     @PutMapping("/categorias/{id}")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public Categoria actualizarCategoria(@PathVariable Integer id,
                                          @Valid @RequestBody CategoriaPayload payload) {
         Categoria categoria = categoriaService.buscarPorId(id)
@@ -126,6 +132,7 @@ public class CatalogoRestController {
     }
 
     @DeleteMapping("/categorias/{id}")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public ResponseEntity<Void> eliminarCategoria(@PathVariable Integer id) {
         categoriaService.buscarPorId(id).orElseThrow(() -> noEncontrado("Categoría"));
         if (reclamoRepository.existsByCategoriaIdCategoria(id)) {
@@ -146,6 +153,7 @@ public class CatalogoRestController {
     }
 
     @PostMapping("/estados")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public ResponseEntity<Estado> crearEstado(@Valid @RequestBody EstadoPayload payload) {
         Estado estado = new Estado();
         aplicar(estado, payload);
@@ -154,6 +162,7 @@ public class CatalogoRestController {
     }
 
     @PutMapping("/estados/{id}")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public Estado actualizarEstado(@PathVariable Integer id, @Valid @RequestBody EstadoPayload payload) {
         Estado estado = estadoService.buscarPorId(id).orElseThrow(() -> noEncontrado("Estado"));
         aplicar(estado, payload);
@@ -161,6 +170,7 @@ public class CatalogoRestController {
     }
 
     @DeleteMapping("/estados/{id}")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public ResponseEntity<Void> eliminarEstado(@PathVariable Integer id) {
         estadoService.buscarPorId(id).orElseThrow(() -> noEncontrado("Estado"));
         if (reclamoRepository.existsByEstadoIdEstado(id)
@@ -182,6 +192,7 @@ public class CatalogoRestController {
     }
 
     @PostMapping("/roles")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public ResponseEntity<Rol> crearRol(@Valid @RequestBody RolPayload payload) {
         Rol rol = new Rol();
         aplicar(rol, payload);
@@ -190,6 +201,7 @@ public class CatalogoRestController {
     }
 
     @PutMapping("/roles/{id}")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public Rol actualizarRol(@PathVariable Integer id, @Valid @RequestBody RolPayload payload) {
         Rol rol = rolService.buscarPorId(id).orElseThrow(() -> noEncontrado("Rol"));
         aplicar(rol, payload);
@@ -197,6 +209,7 @@ public class CatalogoRestController {
     }
 
     @DeleteMapping("/roles/{id}")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public ResponseEntity<Void> eliminarRol(@PathVariable Integer id) {
         rolService.buscarPorId(id).orElseThrow(() -> noEncontrado("Rol"));
         if (usuarioRepository.existsByRolIdRol(id)) {
@@ -218,6 +231,7 @@ public class CatalogoRestController {
     }
 
     @PostMapping("/tipos-documento")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public ResponseEntity<TipoDocumento> crearTipoDocumento(
             @Valid @RequestBody TipoDocumentoPayload payload) {
         TipoDocumento tipoDocumento = new TipoDocumento();
@@ -227,6 +241,7 @@ public class CatalogoRestController {
     }
 
     @PutMapping("/tipos-documento/{id}")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public TipoDocumento actualizarTipoDocumento(@PathVariable Integer id,
                                                  @Valid @RequestBody TipoDocumentoPayload payload) {
         TipoDocumento tipoDocumento = tipoDocumentoService.buscarPorId(id)
@@ -236,6 +251,7 @@ public class CatalogoRestController {
     }
 
     @DeleteMapping("/tipos-documento/{id}")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public ResponseEntity<Void> eliminarTipoDocumento(@PathVariable Integer id) {
         tipoDocumentoService.buscarPorId(id).orElseThrow(() -> noEncontrado("Tipo de documento"));
         if (reclamoRepository.existsByTipoDocumentoIdTipoDocumento(id)) {

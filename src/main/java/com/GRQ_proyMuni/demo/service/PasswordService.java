@@ -18,6 +18,9 @@ public class PasswordService {
     private final SecureRandom random = new SecureRandom();
 
     public String hash(String password) {
+        if (password == null) {
+            throw new IllegalArgumentException("La contraseña no puede ser nula.");
+        }
         byte[] salt = new byte[SALT_BYTES];
         random.nextBytes(salt);
         byte[] derived = derive(password, salt, ITERATIONS);
